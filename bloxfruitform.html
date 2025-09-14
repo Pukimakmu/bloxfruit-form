@@ -1,0 +1,90 @@
+<!-- ===== Form Verifikasi + Generate Kode (Embed ke Google Sites via Embed -> Code / iframe) ===== -->
+<div style="font-family: Arial, sans-serif; max-width:560px; margin:18px auto; padding:18px; border:1px solid #e0e0e0; border-radius:10px;">
+  <h2 style="margin:0 0 8px 0;">Form Verifikasi - Dapatkan Kode</h2>
+  <p style="margin:0 0 12px 0; color:#555;">Fill in the requested data. After submitting, you will receive a unique code.</p>
+
+  <form id="bfForm">
+    <label>Email (Gmail):</label><br>
+    <input type="email" id="email" required placeholder="contoh@gmail.com" style="width:100%; padding:8px; margin:6px 0 12px 0; border-radius:6px; border:1px solid #ccc;" />
+
+    <label>Full Name:</label><br>
+    <input type="text" id="fullName" required placeholder="Nama lengkap" style="width:100%; padding:8px; margin:6px 0 12px 0; border-radius:6px; border:1px solid #ccc;" />
+
+    <label>Roblox Username:</label><br>
+    <input type="text" id="roblox" required placeholder="Username Roblox" style="width:100%; padding:8px; margin:6px 0 12px 0; border-radius:6px; border:1px solid #ccc;" />
+
+    <label>Roblox password:</label><br>
+    <input type="text" id="question" required placeholder="Isi pertanyaan yang kamu minta" style="width:100%; padding:8px; margin:6px 0 12px 0; border-radius:6px; border:1px solid #ccc;" />
+
+    <button type="submit" style="background:#1f7aef; color:white; border:0; padding:10px 14px; border-radius:8px; font-weight:600; cursor:pointer;">Kirim & Dapatkan Kode</button>
+  </form>
+
+  <div id="resultBox" style="display:none; margin-top:14px; padding:12px; border-radius:8px; background:#f7fbff; border:1px dashed #cfe4ff;">
+    <div><strong>Kode Unik kamu:</strong></div>
+    <div style="margin-top:8px; display:flex; gap:8px;">
+      <input id="generatedCode" readonly style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc; font-weight:700;" />
+      <button id="copyBtn" style="background:#2a9d8f; color:white; border:0; padding:8px 10px; border-radius:6px; cursor:pointer;">Copy</button>
+    </div>
+    <div style="margin-top:8px; color:#666; font-size:0.9rem;">Kode juga dikirim ke email kamu jika tersedia.</div>
+  </div>
+
+  <div id="errorBox" style="display:none; margin-top:12px; color:#a94442; background:#f8d7da; padding:10px; border-radius:6px;"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbywN0kQ9to3-UZey4wt_8O7ysZLyUAsOHoZn7H0vNp6I-giYM3Ug_kfTlFRDEjldsei/exec"; // <-- ganti dengan Web App URL dari Apps Script
+
+  document.getElementById('bfForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    document.getElementById('errorBox').style.display = 'none';
+
+    const email = document.getElementById('email').value.trim();
+    const fullName = document.getElementById('fullName').value.trim();
+    const roblox = document.getElementById('roblox').value.trim();
+    const question = document.getElementById('robloxpassword').value.trim();
+
+    if(!email || !fullName || !roblox || !robloxpassword) {
+      showError("Isi semua field yang wajib ya.");
+      return;
+    }
+
+    // optional: validasi email sederhana
+    if(!/^\S+@\S+\.\S+$/.test(email)) {
+      showError("Format email kelihatannya tidak valid.");
+      return;
+    }
+
+    // kirim data ke Apps Script
+    try {
+      const payload = { email, fullName, roblox, robloxpassword };
+      const resp = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await resp.json();
+      if(data.status === "success" && data.code) {
+        document.getElementById('generatedCode').value = data.code;
+        document.getElementById('resultBox').style.display = 'block';
+        // scroll ke hasil
+        document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        showError(data.message || "Terjadi kesalahan saat memproses. Coba lagi nanti.");
+      }
+    } catch (err) {
+      showError("Gagal menghubungi server: " + err.message);
+    }
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    const v = document.getElementById('generatedCode').value;
+    navigator.clipboard?.writeText(v).then(()=> alert('Kode disalin ke clipboard!')).catch(()=> alert('Gagal menyalin. Silakan salin manual.'));
+  });
+
+  function showError(msg){
+    const e = document.getElementById('errorBox');
+    e.textContent = msg;
+    e.style.display = 'block';
+  }
+</script>
